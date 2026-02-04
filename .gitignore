@@ -1,0 +1,29 @@
+# Virtual environment
+venv/
+.venv/
+
+# Books (copyrighted content)
+books/
+
+# Generated output
+chapters/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/
