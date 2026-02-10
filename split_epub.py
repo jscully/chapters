@@ -46,6 +46,17 @@ def sanitize_filename(filename: str, max_length: int = 100) -> str:
     return filename
 
 
+WORD_TO_NUM = {
+    'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+    'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+    'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
+    'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20,
+    'twenty-one': 21, 'twenty-two': 22, 'twenty-three': 23, 'twenty-four': 24,
+    'twenty-five': 25, 'twenty-six': 26, 'twenty-seven': 27, 'twenty-eight': 28,
+    'twenty-nine': 29, 'thirty': 30,
+}
+
+
 def extract_chapter_number(title: str) -> Optional[int]:
     """
     Extract chapter number from a title string.
@@ -68,6 +79,12 @@ def extract_chapter_number(title: str) -> Optional[int]:
         match = re.search(pattern, title, re.IGNORECASE)
         if match:
             return int(match.group(1))
+
+    # Try word numbers: "One. The Basics", "Two. A Brief Visit"
+    word_pattern = r'^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty-one|twenty-two|twenty-three|twenty-four|twenty-five|twenty-six|twenty-seven|twenty-eight|twenty-nine|thirty)[.\s:]'
+    match = re.search(word_pattern, title, re.IGNORECASE)
+    if match:
+        return WORD_TO_NUM.get(match.group(1).lower())
 
     return None
 
@@ -617,11 +634,13 @@ def main():
     """Main entry point for the script."""
     parser = argparse.ArgumentParser(
         description='Split an EPUB file into individual chapter files',
-        epilog='Example: python split_epub_fixed.py books/mybook.epub'
+        epilog='Example: python split_epub.py books/mybook.epub'
     )
     parser.add_argument(
         'epub_file',
-        help='Path to the EPUB file to split'
+        nargs='?',
+        default=None,
+        help='Path to the EPUB file to split (default: scan books/ folder)'
     )
     parser.add_argument(
         '-o', '--output',
@@ -631,7 +650,26 @@ def main():
 
     args = parser.parse_args()
 
-    split_epub(args.epub_file, args.output)
+    if args.epub_file:
+        split_epub(args.epub_file, args.output)
+    else:
+        # Scan books/ folder for EPUBs
+        books_dir = Path('books')
+        if not books_dir.exists():
+            print("Error: books/ folder not found")
+            print("Create it and add EPUB files, or specify a file path")
+            sys.exit(1)
+
+        epub_files = list(books_dir.glob('*.epub'))
+        if not epub_files:
+            print("No EPUB files found in books/ folder")
+            sys.exit(1)
+
+        print(f"Found {len(epub_files)} EPUB file(s) in books/\n")
+        for epub_file in epub_files:
+            print(f"{'='*60}")
+            split_epub(str(epub_file), args.output)
+            print()
 
 
 if __name__ == '__main__':
